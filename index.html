@@ -44,6 +44,7 @@
     <div class="tabs" role="group" aria-label="Source type">
       <button type="button" data-mode="xtream" aria-pressed="true">Xtream login</button>
       <button type="button" data-mode="m3u" aria-pressed="false">M3U link</button>
+      <button type="button" data-mode="subs" aria-pressed="false">Subtitles only</button>
     </div>
     <div id="f-xtream">
       <label for="server">Server URL</label>
@@ -56,6 +57,15 @@
     <div id="f-m3u" hidden>
       <label for="m3u">Playlist URL</label>
       <input id="m3u" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="http://example.com/get.php?username=…">
+    </div>
+    <div id="f-os">
+      <p class="note"><strong>OpenSubtitles (optional).</strong> Lets the TV download subtitles in any language. Hebrew from Wizdom works without it. Get a free API key at opensubtitles.com → your profile → API consumers.</p>
+      <label for="oskey">OpenSubtitles API key</label>
+      <input id="oskey" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="osuser">OpenSubtitles username (optional)</label>
+      <input id="osuser" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="ospass">OpenSubtitles password</label>
+      <input id="ospass" type="password" autocapitalize="off" autocorrect="off" spellcheck="false">
     </div>
     <button class="send" id="send" type="submit">Send to TV</button>
     <div id="status" role="status"></div>
@@ -87,11 +97,16 @@
 
   document.getElementById('form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var data = { v: 1, mode: mode };
-    if (mode === 'xtream') {
+    var data = { v: 1 };
+    if (v('oskey')) { data.osKey = v('oskey'); data.osUser = v('osuser'); data.osPass = document.getElementById('ospass').value; }
+    if (mode === 'subs') {
+      if (!data.osKey) return say('Enter the OpenSubtitles API key.', 'err');
+    } else if (mode === 'xtream') {
+      data.mode = mode;
       data.server = v('server'); data.username = v('username'); data.password = document.getElementById('password').value;
       if (!data.server || !data.username) return say('Enter the server URL and username.', 'err');
     } else {
+      data.mode = mode;
       data.m3uUrl = v('m3u');
       if (!data.m3uUrl) return say('Enter the playlist URL.', 'err');
     }
