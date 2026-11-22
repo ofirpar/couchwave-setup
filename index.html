@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Couchwave setup</title>
+<style>
+  :root { --bg: #f5f6fa; --card: #fff; --text: #141925; --muted: #5d6679; --line: #d9dde7; --accent: #f08a24; --accent-text: #1b1206; --ok: #138a5e; --err: #c2412d; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b0f17; --card: #151c2b; --text: #eef2f8; --muted: #95a0b8; --line: #2b3650; --accent: #ffb547; --accent-text: #1b1206; --ok: #43d39e; --err: #ff7a59; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
+  main { max-width: 460px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 22px; margin-bottom: 6px; }
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #ffb547, #ff7a59); }
+  p.lead { color: var(--muted); margin: 0 0 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tabs button { flex: 1; padding: 11px 8px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-weight: 600; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 6px; }
+  input { width: 100%; padding: 13px 14px; font: inherit; font-size: 17px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .send { width: 100%; margin-top: 20px; padding: 15px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-text); font: inherit; font-weight: 700; font-size: 17px; }
+  .send:disabled { opacity: .6; }
+  #status { margin-top: 16px; min-height: 24px; font-weight: 600; }
+  #status.ok { color: var(--ok); } #status.err { color: var(--err); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 22px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="mark"></span>Couchwave</div>
+  <p class="lead">Fill in your IPTV details here and they'll appear on your TV.</p>
+
+  <div class="card" id="bad" hidden>
+    <strong>This link is missing its pairing code.</strong>
+    <p class="note">On the TV, open Settings and choose “Set up from phone”, then scan the QR code again.</p>
+  </div>
+
+  <form class="card" id="form" hidden autocomplete="off">
+    <div class="tabs" role="group" aria-label="Source type">
+      <button type="button" data-mode="xtream" aria-pressed="true">Xtream login</button>
+      <button type="button" data-mode="m3u" aria-pressed="false">M3U link</button>
+    </div>
+    <div id="f-xtream">
+      <label for="server">Server URL</label>
+      <input id="server" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="http://example.com:8080">
+      <label for="username">Username</label>
+      <input id="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div id="f-m3u" hidden>
+      <label for="m3u">Playlist URL</label>
+      <input id="m3u" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="http://example.com/get.php?username=…">
+    </div>
+    <button class="send" id="send" type="submit">Send to TV</button>
+    <div id="status" role="status"></div>
+    <p class="note">Your details are encrypted on this phone with a key that only your TV has (it's in the QR code), then passed through the free ntfy.sh relay. The relay can't read them.</p>
+  </form>
+</main>
+<script src="pairing-crypto.js"></script>
+<script>
+(function () {
+  var q = {};
+  location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  var ok = /^[A-Za-z0-9_-]{12,64}$/.test(q.t || '') && /^[0-9a-f]{64}$/.test(q.k || '');
+  var relay = /^https?:\/\//.test(q.r || '') ? q.r.replace(/\/+$/, '') : 'https://ntfy.sh';
+  document.getElementById(ok ? 'form' : 'bad').hidden = false;
+  if (!ok) return;
+
+  var mode = 'xtream';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (b) {
+    b.addEventListener('click', function () {
+      mode = b.getAttribute('data-mode');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-mode]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.getElementById('f-xtream').hidden = mode !== 'xtream';
+      document.getElementById('f-m3u').hidden = mode !== 'm3u';
+    });
+  });
+  var st = document.getElementById('status');
+  function say(msg, cls) { st.textContent = msg; st.className = cls || ''; }
+  function v(id) { return document.getElementById(id).value.trim(); }
+
+  document.getElementById('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = { v: 1, mode: mode };
+    if (mode === 'xtream') {
+      data.server = v('server'); data.username = v('username'); data.password = document.getElementById('password').value;
+      if (!data.server || !data.username) return say('Enter the server URL and username.', 'err');
+    } else {
+      data.m3uUrl = v('m3u');
+      if (!data.m3uUrl) return say('Enter the playlist URL.', 'err');
+    }
+    var btn = document.getElementById('send'); btn.disabled = true; say('Sending…');
+    var body = CwCrypto.seal(q.k, JSON.stringify(data));
+    fetch(relay + '/' + q.t, { method: 'POST', body: body })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        say('Sent. Check your TV, it should connect in a few seconds.', 'ok');
+      })
+      .catch(function (err) { say('Could not send (' + err.message + '). Check your internet and try again.', 'err'); })
+      .then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
