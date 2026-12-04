@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Couchwave privacy policy</title>
+<style>
+  :root { --bg: #0b0f17; --card: #151c2b; --text: #eef2f8; --muted: #8f9bb3; --line: #26304a; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 28px 0 8px; }
+  p, li { color: #c9d2e3; }
+  .muted { color: var(--muted); }
+  a { color: #ffb547; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td, th { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--card); }
+</style>
+</head>
+<body>
+<main>
+<h1>Couchwave privacy policy</h1>
+<p class="muted">Applies to the Couchwave app for LG webOS and Samsung Tizen TVs, and to the Couchwave phone setup page. Last updated: 2 December 2026.</p>
+
+<h2>Summary</h2>
+<p>Couchwave is a player for playlists and provider accounts that you add yourself. It has no user accounts, no analytics, no advertising and no server of its own. The developer does not collect, receive or store any of your data.</p>
+
+<h2>What is stored, and where</h2>
+<p>Everything Couchwave remembers is stored only on your TV, in the app's own storage:</p>
+<ul>
+  <li>Profile names you create on the TV.</li>
+  <li>For each profile: the playlist URL or provider login (server, username, password) you entered, an optional OpenSubtitles API key and login, viewing preferences, favorites, recently watched items and resume positions.</li>
+  <li>A cache of your provider's channel and movie lists, TV guide and downloaded subtitle files, so the app starts faster.</li>
+</ul>
+<p>Each profile's data is kept separately. Deleting a profile in Settings deletes its data. Uninstalling the app deletes all of it.</p>
+
+<h2>Who the app talks to</h2>
+<table>
+  <tr><th>Service</th><th>When</th><th>What is sent</th></tr>
+  <tr><td>The playlist or IPTV provider you entered</td><td>When you browse or play</td><td>The requests needed to load your lists and streams, including the login you entered. Couchwave does not provide any content; your provider's own privacy policy applies.</td></tr>
+  <tr><td>Wizdom (wizdom.xyz), OpenSubtitles (opensubtitles.com), IMDb title search</td><td>Only when subtitles are looked up for a movie or episode</td><td>The title, year, season/episode number and IMDb/TMDB IDs of what you are watching. OpenSubtitles also receives the API key and login you entered.</td></tr>
+  <tr><td>ntfy.sh message relay, and this setup page on GitHub Pages</td><td>Only when you use "Set up from phone"</td><td>Your details are encrypted on your phone with a one-time key that never leaves the QR code, so the relay only ever handles encrypted data, which it deletes after at most 12 hours.</td></tr>
+</table>
+<p>These services receive your IP address as part of any internet request. Their own privacy policies apply.</p>
+
+<h2>Children</h2>
+<p>Couchwave does not knowingly collect any information from anyone, including children.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be posted on this page with a new date.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy: <a href="mailto:tabu90@gmail.com">tabu90@gmail.com</a></p>
+</main>
+</body>
+</html>
